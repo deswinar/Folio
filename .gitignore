@@ -1,0 +1,6 @@
+/dist/
+/staging/
+/Folio.exe
+*.test
+*.log
+.DS_Store

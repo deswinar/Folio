@@ -1,0 +1,73 @@
+name: Windows release
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate version
+        shell: pwsh
+        run: |
+          $v = (Get-Content VERSION -Raw).Trim()
+          if ($v -notmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') { throw 'Invalid stable SemVer' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne "v$v") { throw 'Tag must match VERSION' }
+      - name: Test
+        shell: pwsh
+        run: |
+          go test ./...
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          go vet ./...
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node --check ui/app.js
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node --check ui/editor.js
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Build package
+        shell: pwsh
+        run: |
+          $env:GOOS = 'windows'; $env:GOARCH = 'amd64'; $env:CGO_ENABLED = '0'
+          New-Item -ItemType Directory -Force dist, staging | Out-Null
+          go build -trimpath -ldflags '-H=windowsgui -s -w' -o staging/Folio.exe .
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item packaging/* staging -Recurse
+          Copy-Item README.txt, MARKED-LICENSE.txt, PRISM-LICENSE.txt, VERSION, CHANGELOG.md staging
+          Compress-Archive -Path staging/* -DestinationPath dist/Folio-Windows-x64.zip
+          $hash = (Get-FileHash dist/Folio-Windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Folio-Windows-x64.zip" | Set-Content dist/SHA256.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Folio-Windows-x64
+          path: dist/*
+          if-no-files-found: error
+  publish:
+    if: github.ref_type == 'tag' && github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Folio-Windows-x64
+          path: dist
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          gh release create "$RELEASE_TAG" dist/Folio-Windows-x64.zip dist/SHA256.txt --verify-tag --title "Folio $RELEASE_TAG" --generate-notes --latest
