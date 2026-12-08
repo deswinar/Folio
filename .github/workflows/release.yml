@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     tags: ['v*']
+  workflow_dispatch:
   pull_request:
 permissions:
   contents: read
@@ -38,15 +39,7 @@ jobs:
       - name: Build package
         shell: pwsh
         run: |
-          $env:GOOS = 'windows'; $env:GOARCH = 'amd64'; $env:CGO_ENABLED = '0'
-          New-Item -ItemType Directory -Force dist, staging | Out-Null
-          go build -trimpath -ldflags '-H=windowsgui -s -w' -o staging/Folio.exe .
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Copy-Item packaging/* staging -Recurse
-          Copy-Item README.txt, MARKED-LICENSE.txt, PRISM-LICENSE.txt, VERSION, CHANGELOG.md staging
-          Compress-Archive -Path staging/* -DestinationPath dist/Folio-Windows-x64.zip
-          $hash = (Get-FileHash dist/Folio-Windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  Folio-Windows-x64.zip" | Set-Content dist/SHA256.txt -Encoding ascii
+          ./build-release.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: Folio-Windows-x64
@@ -70,4 +63,4 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          gh release create "$RELEASE_TAG" dist/Folio-Windows-x64.zip dist/SHA256.txt --verify-tag --title "Folio $RELEASE_TAG" --generate-notes --latest
+          gh release create "$RELEASE_TAG" dist/Folio-Windows-x64.zip dist/Folio-Setup-*-x64.exe dist/SHA256.txt --verify-tag --title "Folio $RELEASE_TAG" --generate-notes --latest

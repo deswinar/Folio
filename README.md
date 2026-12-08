@@ -4,7 +4,7 @@ A reader-first Markdown desktop app for Windows 11 (x64). Browse folders, read d
 
 ## Getting started
 
-Download `Folio-Windows-x64.zip` from [GitHub Releases](https://github.com/deswinar/Folio/releases). Extract it, run `Folio.exe` for portable use, or run `Install.cmd` for a per-user installation. Microsoft Edge is required. Close Folio before installing an update. Your library and settings are kept separately in `%APPDATA%\Folio Markdown`.
+Use `Folio-Setup-1.1.1-x64.exe` for a graphical, per-user installation with Start menu access and a Windows uninstaller. Alternatively, extract `Folio-Windows-x64.zip` and run `Folio.exe` for portable use. Release downloads are available from [GitHub Releases](https://github.com/deswinar/Folio/releases) when published. Microsoft Edge is required. Close Folio before installing an update. Your library and settings are kept separately in `%APPDATA%\Folio Markdown`.
 
 ## Editor
 
@@ -33,6 +33,8 @@ See [RELEASING.md](RELEASING.md) and [CHANGELOG.md](CHANGELOG.md).
 
 Requires Go 1.23+ and Node.js for JS syntax checks. Dependencies for rendering are vendored with license notices. On Windows run `build-windows.cmd` or `go build -trimpath -ldflags="-H=windowsgui -s -w" -o Folio.exe .`. On Linux `go run . --dev` starts a development session on loopback. `go test ./...` runs backend unit tests.
 
-Folio uses a local Go service with a random session URL and Microsoft Edge App Mode. It is not a native WinUI app. Raw HTML is discarded; remote images are not loaded. Markdown files are not transmitted to GitHub. The executable is currently unsigned. Windows SmartScreen may warn about unknown publisher; review the source and checksums before running. Windows execution needs separate smoke testing. See README.txt for limits and operational notes.
+Run `./build-release.ps1` with Go, Node.js and Inno Setup 6/7 installed to build the GUI installer, portable ZIP and checksums. Supply `-Compiler <ISCC.exe path>` if needed.
+
+Folio uses a local Go service with a random session URL and Microsoft Edge App Mode. It is not a native WinUI app. Raw HTML is discarded; remote images are not loaded. Markdown files are not transmitted to GitHub. The executable is currently unsigned. Windows SmartScreen may warn about unknown publisher; review the source and checksums before running. See QA.md for Windows testing and README.txt for operational notes.
 
 Third-party notices: Marked and Prism (MIT). No license for Folio's own code has been selected by the owner yet.

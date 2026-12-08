@@ -4,3 +4,6 @@
 *.test
 *.log
 .DS_Store
+/tools/
+.playwright-cli/
+/output/

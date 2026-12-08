@@ -1,10 +1,10 @@
 FOLIO  |  Markdown reader and editor for Windows
-Version 1.1.0  •  Windows 11 x64
+Version 1.1.1  •  Windows 11 x64
 
 GET STARTED
 1. Extract the ZIP to a folder.
 2. Open Folio.exe (portable). No admin rights or separate runtime install.
-   Alternatively, run Install.cmd to install for your Windows account and
+   Alternatively, run Folio-Setup-1.1.1-x64.exe to install for your account and
    add Start menu shortcuts. You can choose Folio in Windows Open with.
 3. Select Open folder to add a Markdown library, or Open file.
    Try the included Sample folder if you want to explore the app.
@@ -53,14 +53,13 @@ rendering are not implemented. .mdx is shown as Markdown without JSX.
 
 The executable is not Authenticode-signed. Windows SmartScreen may show
 an unknown publisher warning. Inspect the source and hash if desired;
-respect any organizational security restrictions. The app was built on
-Linux for Windows x64, and the UI/file API were tested on Linux using
-Chromium with a local test bridge. Native Windows execution, file picker,
-Edge window lifecycle, and installation were not tested on Windows.
+respect any organizational security restrictions. Windows file/folder
+selection and the app UI have been smoke tested locally. See QA.md in
+the source repository for exact coverage and remaining checks.
 The GitHub update checker does not install updates automatically.
 
 UNINSTALL
-For the installed version, close Folio and run Uninstall Folio from Start.
+For the installed version, close Folio and use Windows Settings > Apps.
 Settings and Markdown files are kept. Portable users can delete Folio.exe.
 
 Third-party components: Marked and Prism (MIT). See license files.

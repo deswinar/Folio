@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1]
+
+- Replace unowned PowerShell dialogs with Windows Common Item Dialogs owned by the Folio window.
+- Prevent concurrent selection dialogs and restore open controls after cancellation or errors.
+- Preserve Windows drive-root paths when creating files; validate reserved folder/file names consistently.
+- Return JSON error headers correctly.
+- Add a graphical per-user setup EXE and uninstaller, plus shared local/CI packaging.
+
 ## [1.1.0]
 
 ### Added

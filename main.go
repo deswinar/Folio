@@ -148,6 +148,7 @@ func jsonOut(w http.ResponseWriter, v any) {
 	json.NewEncoder(w).Encode(v)
 }
 func fail(w http.ResponseWriter, e error) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(400)
 	jsonOut(w, map[string]string{"error": e.Error()})
 }
@@ -502,7 +503,7 @@ func (a *App) handler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		name := strings.TrimSpace(in.Name)
-		if name == "" || name == "." || name == ".." || strings.ContainsAny(name, "/\\:*?\"<>|") || strings.HasSuffix(name, ".") || strings.HasSuffix(name, " ") {
+		if !validName(name) {
 			fail(w, errors.New("Choose a valid name."))
 			return
 		}
